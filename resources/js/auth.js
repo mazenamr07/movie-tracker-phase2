@@ -18,11 +18,11 @@ async function performLogout() {
     try {
         await logout();
         clearUserData();
-        window.location.href = 'index.html';
+        window.location.href = '/';
     } catch (error) {
         console.error('Logout failed:', error);
         clearUserData(); // Clear data even if API call fails
-        window.location.href = 'index.html';
+        window.location.href = '/';
     }
 }
 
@@ -41,7 +41,7 @@ function storeUserData(userId, username) {
 // Handle signup form
 async function handleSignup(event) {
     event.preventDefault();
-
+    
     const username = document.getElementById('username').value;
     const email = document.getElementById('email').value;
     const password = document.getElementById('password').value;
@@ -56,7 +56,7 @@ async function handleSignup(event) {
         const response = await signup(username, email, password);
         showSuccess('Account created successfully! Redirecting to login...');
         setTimeout(() => {
-            window.location.href = 'login.html';
+            window.location.href = '/login';
         }, 2000);
     } catch (error) {
         showError(error.message);
@@ -66,7 +66,7 @@ async function handleSignup(event) {
 // Handle login form
 async function handleLogin(event) {
     event.preventDefault();
-
+    
     const username = document.getElementById('username').value;
     const password = document.getElementById('password').value;
 
@@ -75,7 +75,7 @@ async function handleLogin(event) {
         storeUserData(response.user_id, response.username);
         showSuccess('Login successful! Redirecting...');
         setTimeout(() => {
-            window.location.href = 'index.html';
+            window.location.href = '/';
         }, 2000);
     } catch (error) {
         showError(error.message);
@@ -91,10 +91,22 @@ function updateNavigation() {
         const user = getCurrentUser();
         authDiv.innerHTML = `
             <span>Welcome, <strong>${user.username}</strong></span>
-            <a href="profile.html">Profile</a>
+            <a href="/profile">Profile</a>
             <button onclick="performLogout()" class="logout-btn">Logout</button>
         `;
     } else {
         authDiv.innerHTML = `
-            <a href="login.html">Login</a>
-            <a href="signup.html">Sign Up</a>`;
+            <a href="/login">Login</a>
+            <a href="/signup">Sign Up</a>
+        `;
+    }
+}
+
+window.handleLogin = handleLogin;
+window.handleSignup = handleSignup;
+window.performLogout = performLogout;
+window.isLoggedIn = isLoggedIn;
+window.getCurrentUser = getCurrentUser;
+
+// Call this on page load
+document.addEventListener('DOMContentLoaded', updateNavigation);

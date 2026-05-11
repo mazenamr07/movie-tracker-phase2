@@ -20,7 +20,7 @@ function renderMovieGrid(movies, containerId = 'movies-container') {
                 <h3>${movie.title}</h3>
                 <p class="release-date">${movie.release_date ? formatDate(movie.release_date) : 'N/A'}</p>
                 <p class="rating">⭐ ${movie.vote_average || 'N/A'}</p>
-                <a href="movie.html?id=${movie.id}" class="view-details-btn">View Details</a>
+                <a href="/movies/${movie.id}" class="view-details-btn">View Details</a>
             </div>
         </div>
     `).join('');
@@ -82,7 +82,7 @@ async function renderMovieDetails(movieId) {
                             </button>
                         </div>
                     ` : `
-                        <p class="login-prompt"><a href="login.html">Login</a> to add to watchlist or write a review</p>
+                        <p class="login-prompt"><a href="/login">Login</a> to add to watchlist or write a review</p>
                     `}
                 </div>
             </div>
@@ -135,7 +135,7 @@ async function renderMovieDetails(movieId) {
 // Toggle watchlist
 async function toggleWatchlist(movieId) {
     if (!isLoggedIn()) {
-        window.location.href = 'login.html';
+        window.location.href = '/login';
         return;
     }
 
@@ -192,6 +192,15 @@ async function submitReview(event, movieId) {
         showError(error.message);
     }
 }
+
+// Expose helper functions to global scope for inline event handlers
+window.searchMoviesHandler = searchMoviesHandler;
+window.nextPage = nextPage;
+window.previousPage = previousPage;
+window.toggleWatchlist = toggleWatchlist;
+window.removeFromWatchlistProfile = removeFromWatchlistProfile;
+window.submitReview = submitReview;
+window.renderMovieDetails = renderMovieDetails;
 
 // Update pagination controls
 function updatePagination(currentPageNum, totalPages) {

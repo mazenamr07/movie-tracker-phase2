@@ -1,6 +1,6 @@
 // api.js - API request handler
 
-const API_BASE_URL = 'http://localhost/api';
+const API_BASE_URL = '';
 const TMDB_IMG_URL = 'https://image.tmdb.org/t/p/w500';
 
 // Helper function to make API requests
@@ -8,7 +8,8 @@ async function apiCall(endpoint, method = 'GET', data = null) {
     const options = {
         method: method,
         headers: {
-            'Content-Type': 'application/json'
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
         }
     };
 
@@ -33,29 +34,29 @@ async function apiCall(endpoint, method = 'GET', data = null) {
 
 // Authentication API calls
 async function signup(username, email, password) {
-    return apiCall('signup.php', 'POST', { username, email, password });
+    return apiCall('signup', 'POST', { username, email, password });
 }
 
 async function login(username, password) {
-    return apiCall('login.php', 'POST', { username, password });
+    return apiCall('login', 'POST', { username, password });
 }
 
 async function logout() {
-    return apiCall('logout.php', 'POST');
+    return apiCall('logout', 'POST');
 }
 
 // Movie API calls
 async function searchMovies(query, page = 1) {
-    return apiCall(`movies.php?q=${encodeURIComponent(query)}&page=${page}`);
+    return apiCall(`movies/search?q=${encodeURIComponent(query)}&page=${page}`);
 }
 
 async function getMovieDetails(movieId) {
-    return apiCall(`movie.php?id=${movieId}`);
+    return apiCall(`api/movies/${movieId}`);
 }
 
 // Review API calls
 async function addReview(tmdbId, rating, comment = '') {
-    return apiCall('add_review.php', 'POST', { tmdb_id: tmdbId, rating, comment });
+    return apiCall('reviews', 'POST', { tmdb_id: tmdbId, rating, comment });
 }
 
 async function getReviews(movieId) {
@@ -64,16 +65,16 @@ async function getReviews(movieId) {
 
 // Watchlist API calls
 async function addToWatchlist(tmdbId) {
-    return apiCall('add_watchlist.php', 'POST', { tmdb_id: tmdbId });
+    return apiCall('watchlist', 'POST', { tmdb_id: tmdbId });
 }
 
 async function removeFromWatchlist(tmdbId) {
-    return apiCall('remove_watchlist.php', 'POST', { tmdb_id: tmdbId });
+    return apiCall(`watchlist/${tmdbId}`, 'DELETE');
 }
 
 // User lists API call
 async function getUserLists() {
-    return apiCall('user_lists.php');
+    return apiCall('profile');
 }
 
 // Utility function to format movie poster URL
@@ -98,3 +99,4 @@ function showError(message) {
 // Utility function to display success messages
 function showSuccess(message) {
     alert('Success: ' + message);
+}

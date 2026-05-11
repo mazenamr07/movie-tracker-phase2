@@ -15,11 +15,8 @@
 @endsection
 
 @section('scripts')
-    <script src="{{ asset('js/movies.js') }}"></script>
     <script>
-        // Get movie ID from URL and load details
-        const urlParams = new URLSearchParams(window.location.search);
-        const movieId = urlParams.get('id');
+        const movieId = {{ $movie['id'] }};
 
         if (movieId) {
             renderMovieDetails(movieId);
