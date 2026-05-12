@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Watchlist extends Model
 {
+    protected $table = 'watchlist';
+
     protected $fillable = [
         'user_id',
         'tmdb_id',
