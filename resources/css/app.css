@@ -396,14 +396,12 @@ textarea:focus {
     text-decoration: underline;
 }
 
-/* Reviews Section */
-.reviews-section {
-    margin: 3rem 0;
-    padding: 2rem;
-    background-color: var(--accent-color);
-    border-radius: 8px;
-    border: 1px solid var(--border-color);
-}
+    .form-note {
+        color: var(--light-text);
+        margin-bottom: 1rem;
+        font-size: 0.95rem;
+        line-height: 1.4;
+    }
 
 #review-form {
     background-color: var(--primary-color);

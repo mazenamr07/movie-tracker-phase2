@@ -38,6 +38,55 @@ function storeUserData(userId, username) {
     localStorage.setItem('username', username);
 }
 
+function isValidUsername(username) {
+    return typeof username === 'string' && username.length >= 3 && username.length <= 20 && /^[A-Za-z0-9_-]+$/.test(username);
+}
+
+function isValidEmail(email) {
+    return typeof email === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+
+function isValidPassword(password) {
+    return typeof password === 'string' &&
+        password.length >= 8 &&
+        /[a-z]/.test(password) &&
+        /[A-Z]/.test(password) &&
+        /\d/.test(password) &&
+        /[^A-Za-z0-9]/.test(password);
+}
+
+function validateSignupInput(username, email, password, confirmPassword) {
+    if (!isValidUsername(username)) {
+        return 'Username must be 3-20 characters and contain only letters, numbers, dashes, or underscores.';
+    }
+
+    if (!isValidEmail(email)) {
+        return 'Please enter a valid email address.';
+    }
+
+    if (!isValidPassword(password)) {
+        return 'Password must be at least 8 characters and include uppercase, lowercase, a number, and a special character.';
+    }
+
+    if (password !== confirmPassword) {
+        return 'Passwords do not match.';
+    }
+
+    return null;
+}
+
+function validateLoginInput(username, password) {
+    if (!isValidUsername(username)) {
+        return 'Username must be 3-20 characters and contain only letters, numbers, dashes, or underscores.';
+    }
+
+    if (typeof password !== 'string' || password.length < 8) {
+        return 'Password must be at least 8 characters long.';
+    }
+
+    return null;
+}
+
 // Handle signup form
 async function handleSignup(event) {
     event.preventDefault();
@@ -47,8 +96,9 @@ async function handleSignup(event) {
     const password = document.getElementById('password').value;
     const confirmPassword = document.getElementById('confirmPassword').value;
 
-    if (password !== confirmPassword) {
-        showError('Passwords do not match');
+    const validationError = validateSignupInput(username, email, password, confirmPassword);
+    if (validationError) {
+        showError(validationError);
         return;
     }
 
@@ -69,6 +119,12 @@ async function handleLogin(event) {
     
     const username = document.getElementById('username').value;
     const password = document.getElementById('password').value;
+
+    const validationError = validateLoginInput(username, password);
+    if (validationError) {
+        showError(validationError);
+        return;
+    }
 
     try {
         const response = await login(username, password);

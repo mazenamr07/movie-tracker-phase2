@@ -6,6 +6,7 @@
     <div class="container">
         <div class="form-container">
             <h2>Create Account</h2>
+            <p class="form-note">Username must be 3-20 characters. Password must be 8+ characters and include uppercase, lowercase, number, and special character.</p>
             <form onsubmit="handleSignup(event)">
                 <div class="form-group">
                     <label for="username">Username:</label>

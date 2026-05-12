@@ -6,6 +6,7 @@
     <div class="container">
         <div class="form-container">
             <h2>Login</h2>
+            <p class="form-note">Enter your username and password. Password must be at least 8 characters.</p>
             <form onsubmit="handleLogin(event)">
                 <div class="form-group">
                     <label for="username">Username:</label>
