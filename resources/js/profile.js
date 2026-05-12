@@ -9,74 +9,110 @@ async function loadUserProfile() {
     const user = getCurrentUser();
     document.getElementById('username-display').textContent = user.username;
 
-    await loadWatchlist();
-    await loadUserReviews();
-}
-
-async function loadWatchlist() {
     try {
         const data = await getUserLists();
-        const container = document.getElementById('watchlist-container');
-        
-        if (!data.watchlist || data.watchlist.length === 0) {
-            container.innerHTML = '<p>Your watchlist is empty</p>';
-            return;
-        }
-
-        // For each movie in watchlist, we'd need to fetch details from TMDb
-        // For now, just display the TMDb IDs
-        container.innerHTML = `
-            <p>You have ${data.watchlist.length} movies in your watchlist</p>
-            <div class="watchlist-items">
-                ${data.watchlist.map(item => `
-                    <div class="watchlist-item">
-                        <p>Movie ID: ${item.tmdb_id}</p>
-                        <small>Added: ${formatDate(item.created_at)}</small>
-                        <button onclick="removeFromWatchlistProfile(${item.tmdb_id})" class="remove-btn">Remove</button>
-                    </div>
-                `).join('')}
-            </div>
-        `;
+        renderProfileSummary(data);
+        await renderWatchlist(data.watchlist || []);
+        await renderUserReviews(data.reviews || []);
     } catch (error) {
-        console.error('Failed to load watchlist:', error);
+        console.error('Failed to load profile data:', error);
         document.getElementById('watchlist-container').innerHTML = `<p class="error">Failed to load watchlist</p>`;
-    }
-}
-
-async function loadUserReviews() {
-    try {
-        const data = await getUserLists();
-        const container = document.getElementById('reviews-container');
-        
-        if (!data.reviews || data.reviews.length === 0) {
-            container.innerHTML = '<p>You haven\'t written any reviews yet</p>';
-            return;
-        }
-
-        container.innerHTML = `
-            <p>You have written ${data.reviews.length} reviews</p>
-            <div class="reviews-list">
-                ${data.reviews.map(review => `
-                    <div class="user-review">
-                        <p><strong>Movie ID: ${review.tmdb_id}</strong></p>
-                        <p>Rating: ${review.rating}/10</p>
-                        <p>${review.comment || 'No comment provided'}</p>
-                        <small>${formatDate(review.created_at)}</small>
-                    </div>
-                `).join('')}
-            </div>
-        `;
-    } catch (error) {
-        console.error('Failed to load reviews:', error);
         document.getElementById('reviews-container').innerHTML = `<p class="error">Failed to load reviews</p>`;
     }
+}
+
+function renderProfileSummary(data) {
+    const summary = document.getElementById('profile-summary');
+    if (!summary) return;
+
+    const watchlistCount = data.watchlist?.length || 0;
+    const reviewCount = data.reviews?.length || 0;
+
+    summary.innerHTML = `
+        <p>
+            You have <strong>${watchlistCount}</strong> movie${watchlistCount === 1 ? '' : 's'} in your watchlist and <strong>${reviewCount}</strong> review${reviewCount === 1 ? '' : 's'}.
+        </p>
+    `;
+}
+
+async function fetchMovieData(tmdbId) {
+    try {
+        return await getMovieDetails(tmdbId);
+    } catch (error) {
+        return null;
+    }
+}
+
+async function renderWatchlist(items) {
+    const container = document.getElementById('watchlist-container');
+    if (!container) return;
+
+    if (items.length === 0) {
+        container.innerHTML = '<p>Your watchlist is empty. Search for movies and add them from the movie detail pages.</p>';
+        return;
+    }
+
+    const movies = await Promise.all(items.map(item => fetchMovieData(item.tmdb_id)));
+
+    container.innerHTML = `
+        <div class="watchlist-grid">
+            ${items.map((item, index) => {
+                const movie = movies[index];
+                const title = movie?.title || `Movie ID: ${item.tmdb_id}`;
+                const poster = movie?.poster_path ? getMoviePosterUrl(movie.poster_path) : 'https://via.placeholder.com/500x750?text=No+Poster';
+                const releaseDate = movie?.release_date ? formatDate(movie.release_date) : 'Unknown';
+
+                return `
+                    <div class="watchlist-card">
+                        <img src="${poster}" alt="${title}">
+                        <div class="watchlist-card-body">
+                            <h3>${title}</h3>
+                            <p class="watchlist-meta">Added: ${formatDate(item.created_at)}</p>
+                            <p class="watchlist-meta">Released: ${releaseDate}</p>
+                            <button onclick="removeFromWatchlistProfile(${item.tmdb_id})" class="remove-btn">Remove</button>
+                        </div>
+                    </div>
+                `;
+            }).join('')}
+        </div>
+    `;
+}
+
+async function renderUserReviews(reviews) {
+    const container = document.getElementById('reviews-container');
+    if (!container) return;
+
+    if (reviews.length === 0) {
+        container.innerHTML = '<p>You have not written any reviews yet. Add one from a movie detail page.</p>';
+        return;
+    }
+
+    const movies = await Promise.all(reviews.map(review => fetchMovieData(review.tmdb_id)));
+
+    container.innerHTML = `
+        <div class="reviews-grid">
+            ${reviews.map((review, index) => {
+                const movie = movies[index];
+                const title = movie?.title || `Movie ID: ${review.tmdb_id}`;
+
+                return `
+                    <div class="review-card">
+                        <h3>${title}</h3>
+                        <p class="review-meta">Rating: ${review.rating}/10</p>
+                        <p>${review.comment || 'No comment provided.'}</p>
+                        <small>${formatDate(review.created_at)}</small>
+                    </div>
+                `;
+            }).join('')}
+        </div>
+    `;
 }
 
 async function removeFromWatchlistProfile(movieId) {
     try {
         await removeFromWatchlist(movieId);
         showSuccess('Removed from watchlist');
-        loadWatchlist();
+        loadUserProfile();
     } catch (error) {
         showError(error.message);
     }
@@ -90,3 +126,4 @@ document.addEventListener('DOMContentLoaded', () => {
         loadUserProfile();
     }
 });
+

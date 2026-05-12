@@ -9,6 +9,8 @@
             <p>Welcome, <span id="username-display"></span></p>
         </div>
 
+        <div id="profile-summary" class="profile-summary"></div>
+
         <!-- Watchlist Section -->
         <div class="profile-section">
             <h2>Your Watchlist</h2>
