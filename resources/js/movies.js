@@ -118,8 +118,8 @@ async function renderMovieDetails(movieId) {
                         <h3>All Reviews (${movie.reviews.length})</h3>
                         ${movie.reviews.map(review => `
                             <div class="review">
-                                <p><strong>${review.username}</strong> - ${review.rating}/10</p>
-                                <p>${review.comment}</p>
+                                <p><strong>${review.user?.username ?? 'Anonymous'}</strong> - ${review.rating}/10</p>
+                                <p>${review.comment || 'No comment provided.'}</p>
                                 <small>${formatDate(review.created_at)}</small>
                             </div>
                         `).join('')}

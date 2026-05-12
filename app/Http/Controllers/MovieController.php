@@ -16,6 +16,13 @@ class MovieController extends Controller
         $this->tmdbApiKey = config('services.tmdb.api_key', env('TMDB_API_KEY'));
     }
 
+    private function ensureTmdbApiKey()
+    {
+        if (empty($this->tmdbApiKey)) {
+            abort(500, 'TMDb API key is not configured. Please set TMDB_API_KEY in your .env file.');
+        }
+    }
+
     public function index()
     {
         return view('home');
@@ -23,6 +30,8 @@ class MovieController extends Controller
 
     public function search(Request $request)
     {
+        $this->ensureTmdbApiKey();
+
         $query = $request->get('q');
         $page = $request->get('page', 1);
 
@@ -45,6 +54,8 @@ class MovieController extends Controller
 
     public function show($id)
     {
+        $this->ensureTmdbApiKey();
+
         // Get movie details from TMDb
         $response = Http::get("{$this->tmdbBaseUrl}/movie/{$id}", [
             'api_key' => $this->tmdbApiKey,
@@ -73,6 +84,8 @@ class MovieController extends Controller
 
     public function apiShow($id)
     {
+        $this->ensureTmdbApiKey();
+
         // Get movie details from TMDb
         $response = Http::get("{$this->tmdbBaseUrl}/movie/{$id}", [
             'api_key' => $this->tmdbApiKey,
