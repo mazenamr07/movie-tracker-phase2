@@ -2,15 +2,24 @@
 
 const API_BASE_URL = '';
 const TMDB_IMG_URL = 'https://image.tmdb.org/t/p/w500';
+const CSRF_TOKEN = document.head.querySelector('meta[name="csrf-token"]')?.content;
 
 // Helper function to make API requests
 async function apiCall(endpoint, method = 'GET', data = null) {
+    const headers = {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        'X-Requested-With': 'XMLHttpRequest'
+    };
+
+    if (CSRF_TOKEN) {
+        headers['X-CSRF-TOKEN'] = CSRF_TOKEN;
+    }
+
     const options = {
         method: method,
-        headers: {
-            'Content-Type': 'application/json',
-            'Accept': 'application/json'
-        }
+        headers,
+        credentials: 'same-origin'
     };
 
     if (data) {
@@ -60,7 +69,8 @@ async function addReview(tmdbId, rating, comment = '') {
 }
 
 async function getReviews(movieId) {
-    return apiCall(`get_reviews.php?movie_id=${movieId}`);
+    const data = await apiCall('profile');
+    return data.reviews ? data.reviews.filter(review => review.tmdb_id === movieId) : [];
 }
 
 // Watchlist API calls
@@ -100,3 +110,20 @@ function showError(message) {
 function showSuccess(message) {
     alert('Success: ' + message);
 }
+
+// Expose API helpers globally for inline handlers and other modules
+window.apiCall = apiCall;
+window.signup = signup;
+window.login = login;
+window.logout = logout;
+window.searchMovies = searchMovies;
+window.getMovieDetails = getMovieDetails;
+window.addReview = addReview;
+window.getReviews = getReviews;
+window.addToWatchlist = addToWatchlist;
+window.removeFromWatchlist = removeFromWatchlist;
+window.getUserLists = getUserLists;
+window.getMoviePosterUrl = getMoviePosterUrl;
+window.formatDate = formatDate;
+window.showError = showError;
+window.showSuccess = showSuccess;

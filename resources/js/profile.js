@@ -85,4 +85,8 @@ async function removeFromWatchlistProfile(movieId) {
 window.removeFromWatchlistProfile = removeFromWatchlistProfile;
 
 // Load profile on page load
-document.addEventListener('DOMContentLoaded', loadUserProfile);
+document.addEventListener('DOMContentLoaded', () => {
+    if (document.getElementById('username-display')) {
+        loadUserProfile();
+    }
+});

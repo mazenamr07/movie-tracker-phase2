@@ -18,10 +18,24 @@
     <script>
         const movieId = {{ $movie['id'] }};
 
-        if (movieId) {
-            renderMovieDetails(movieId);
-        } else {
-            document.getElementById('movie-details').innerHTML = '<p class="error">Movie ID not found</p>';
+        function initMovieDetails() {
+            if (!movieId) {
+                document.getElementById('movie-details').innerHTML = '<p class="error">Movie ID not found</p>';
+                return;
+            }
+
+            if (typeof renderMovieDetails === 'function') {
+                renderMovieDetails(movieId);
+                return;
+            }
+
+            window.addEventListener('load', () => {
+                if (typeof renderMovieDetails === 'function') {
+                    renderMovieDetails(movieId);
+                }
+            });
         }
+
+        initMovieDetails();
     </script>
 @endsection

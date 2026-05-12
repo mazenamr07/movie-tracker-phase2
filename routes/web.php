@@ -3,6 +3,8 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\MovieController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ReviewController;
+use App\Http\Controllers\WatchlistController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [MovieController::class, 'index'])->name('home');
@@ -16,7 +18,9 @@ Route::post('/login', [AuthController::class, 'login']);
 Route::post('/signup', [AuthController::class, 'signup']);
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-Route::middleware('auth')->group(function () {    Route::post('/reviews', [ReviewController::class, 'store'])->name('reviews.store');
+Route::middleware('auth')->group(function () {
+    Route::post('/reviews', [ReviewController::class, 'store'])->name('reviews.store');
     Route::post('/watchlist', [WatchlistController::class, 'store'])->name('watchlist.store');
-    Route::delete('/watchlist/{tmdbId}', [WatchlistController::class, 'destroy'])->name('watchlist.destroy');    Route::get('/profile', [ProfileController::class, 'show'])->name('profile');
+    Route::delete('/watchlist/{tmdbId}', [WatchlistController::class, 'destroy'])->name('watchlist.destroy');
+    Route::get('/profile', [ProfileController::class, 'show'])->name('profile');
 });
