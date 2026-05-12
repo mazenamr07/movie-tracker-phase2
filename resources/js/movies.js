@@ -198,7 +198,6 @@ window.searchMoviesHandler = searchMoviesHandler;
 window.nextPage = nextPage;
 window.previousPage = previousPage;
 window.toggleWatchlist = toggleWatchlist;
-window.removeFromWatchlistProfile = removeFromWatchlistProfile;
 window.submitReview = submitReview;
 window.renderMovieDetails = renderMovieDetails;
 

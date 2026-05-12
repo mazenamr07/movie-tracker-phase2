@@ -16,6 +16,8 @@
         </div>
     </nav>
 
+    <div id="flash-message" class="flash-message" aria-live="polite" aria-atomic="true"></div>
+
     <!-- Main Content -->
     @yield('content')
 

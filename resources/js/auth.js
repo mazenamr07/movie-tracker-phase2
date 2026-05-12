@@ -53,7 +53,7 @@ async function handleSignup(event) {
     }
 
     try {
-        const response = await signup(username, email, password);
+        const response = await signup(username, email, password, confirmPassword);
         showSuccess('Account created successfully! Redirecting to login...');
         setTimeout(() => {
             window.location.href = '/login';

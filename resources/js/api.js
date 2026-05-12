@@ -31,7 +31,16 @@ async function apiCall(endpoint, method = 'GET', data = null) {
         const responseData = await response.json();
 
         if (!response.ok) {
-            throw new Error(responseData.error || 'API request failed');
+            let message = responseData.error || responseData.message || 'API request failed';
+
+            if (responseData.errors) {
+                const errors = Object.values(responseData.errors).flat();
+                if (errors.length) {
+                    message = errors.join(' ');
+                }
+            }
+
+            throw new Error(message);
         }
 
         return responseData;
@@ -42,8 +51,8 @@ async function apiCall(endpoint, method = 'GET', data = null) {
 }
 
 // Authentication API calls
-async function signup(username, email, password) {
-    return apiCall('signup', 'POST', { username, email, password });
+async function signup(username, email, password, passwordConfirmation) {
+    return apiCall('signup', 'POST', { username, email, password, password_confirmation: passwordConfirmation });
 }
 
 async function login(username, password) {
@@ -103,12 +112,29 @@ function formatDate(dateString) {
 
 // Utility function to display error messages
 function showError(message) {
-    alert('Error: ' + message);
+    renderFlashMessage(message, 'error');
 }
 
 // Utility function to display success messages
 function showSuccess(message) {
-    alert('Success: ' + message);
+    renderFlashMessage(message, 'success');
+}
+
+function renderFlashMessage(message, variant = 'success') {
+    const flash = document.getElementById('flash-message');
+    if (!flash) {
+        console[variant === 'error' ? 'error' : 'log'](message);
+        return;
+    }
+
+    flash.textContent = message;
+    flash.classList.remove('flash-success', 'flash-error', 'flash-hidden');
+    flash.classList.add(variant === 'error' ? 'flash-error' : 'flash-success');
+
+    window.clearTimeout(renderFlashMessage.timeoutId);
+    renderFlashMessage.timeoutId = window.setTimeout(() => {
+        flash.classList.add('flash-hidden');
+    }, 4500);
 }
 
 // Expose API helpers globally for inline handlers and other modules
