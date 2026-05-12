@@ -15,11 +15,15 @@ function renderMovieGrid(movies, containerId = 'movies-container') {
 
     container.innerHTML = movies.map(movie => `
         <div class="movie-card">
-            <img src="${getMoviePosterUrl(movie.poster_path)}" alt="${movie.title}" class="movie-poster">
-            <div class="movie-info">
-                <h3>${movie.title}</h3>
-                <p class="release-date">${movie.release_date ? formatDate(movie.release_date) : 'N/A'}</p>
-                <p class="rating">⭐ ${movie.vote_average || 'N/A'}</p>
+            <a href="/movies/${movie.id}" class="movie-link">
+                <img src="${getMoviePosterUrl(movie.poster_path)}" alt="${movie.title}" class="movie-poster">
+                <div class="movie-info">
+                    <h3>${movie.title}</h3>
+                    <p class="release-date">${movie.release_date ? formatDate(movie.release_date) : 'N/A'}</p>
+                    <p class="rating">⭐ ${movie.vote_average || 'N/A'}</p>
+                </div>
+            </a>
+            <div class="movie-card-actions">
                 <a href="/movies/${movie.id}" class="view-details-btn">View Details</a>
             </div>
         </div>
@@ -65,6 +69,7 @@ async function renderMovieDetails(movieId) {
         const movie = await getMovieDetails(movieId);
 
         const isInWatchlist = isLoggedIn() ? await checkWatchlistStatus(movieId) : false;
+        const isFavorite = isLoggedIn() ? await checkFavoriteStatus(movieId) : false;
         const userReview = isLoggedIn() ? await getUserReview(movieId) : null;
 
         container.innerHTML = `
@@ -80,9 +85,12 @@ async function renderMovieDetails(movieId) {
                             <button onclick="toggleWatchlist(${movieId})" class="watchlist-btn">
                                 ${isInWatchlist ? '✓ In Watchlist' : 'Add to Watchlist'}
                             </button>
+                            <button onclick="toggleFavorite(${movieId})" class="favorite-btn">
+                                ${isFavorite ? '★ Favorited' : 'Add to Favorites'}
+                            </button>
                         </div>
                     ` : `
-                        <p class="login-prompt"><a href="/login">Login</a> to add to watchlist or write a review</p>
+                        <p class="login-prompt"><a href="/login">Login</a> to add to watchlist, favorite, or write a review</p>
                     `}
                 </div>
             </div>
@@ -157,11 +165,45 @@ async function toggleWatchlist(movieId) {
     }
 }
 
+// Toggle favorite
+async function toggleFavorite(movieId) {
+    if (!isLoggedIn()) {
+        window.location.href = '/login';
+        return;
+    }
+
+    try {
+        const isFavorite = await checkFavoriteStatus(movieId);
+
+        if (isFavorite) {
+            await removeFromFavorites(movieId);
+            showSuccess('Removed from favorites');
+        } else {
+            await addToFavorites(movieId);
+            showSuccess('Added to favorites');
+        }
+
+        location.reload();
+    } catch (error) {
+        showError(error.message);
+    }
+}
+
 // Check if movie is in watchlist
 async function checkWatchlistStatus(movieId) {
     try {
         const lists = await getUserLists();
         return lists.watchlist.some(item => item.tmdb_id === movieId);
+    } catch (error) {
+        return false;
+    }
+}
+
+// Check if movie is in favorites
+async function checkFavoriteStatus(movieId) {
+    try {
+        const lists = await getUserLists();
+        return lists.favorites.some(item => item.tmdb_id === movieId);
     } catch (error) {
         return false;
     }
@@ -198,6 +240,7 @@ window.searchMoviesHandler = searchMoviesHandler;
 window.nextPage = nextPage;
 window.previousPage = previousPage;
 window.toggleWatchlist = toggleWatchlist;
+window.toggleFavorite = toggleFavorite;
 window.submitReview = submitReview;
 window.renderMovieDetails = renderMovieDetails;
 

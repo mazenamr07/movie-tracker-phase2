@@ -24,18 +24,26 @@
                 return;
             }
 
+            // Wait for all scripts to load before rendering
             if (typeof renderMovieDetails === 'function') {
                 renderMovieDetails(movieId);
-                return;
+            } else {
+                // If function not available yet, wait for window load
+                window.addEventListener('load', () => {
+                    if (typeof renderMovieDetails === 'function') {
+                        renderMovieDetails(movieId);
+                    } else {
+                        document.getElementById('movie-details').innerHTML = '<p class="error">Failed to load movie details script</p>';
+                    }
+                });
             }
-
-            window.addEventListener('load', () => {
-                if (typeof renderMovieDetails === 'function') {
-                    renderMovieDetails(movieId);
-                }
-            });
         }
 
-        initMovieDetails();
+        // Initialize immediately or wait for DOM
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initMovieDetails);
+        } else {
+            initMovieDetails();
+        }
     </script>
 @endsection

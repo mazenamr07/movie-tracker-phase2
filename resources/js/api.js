@@ -82,6 +82,15 @@ async function getReviews(movieId) {
     return data.reviews ? data.reviews.filter(review => review.tmdb_id === movieId) : [];
 }
 
+// Favorites API calls
+async function addToFavorites(tmdbId) {
+    return apiCall('favorites', 'POST', { tmdb_id: tmdbId });
+}
+
+async function removeFromFavorites(tmdbId) {
+    return apiCall(`favorites/${tmdbId}`, 'DELETE');
+}
+
 // Watchlist API calls
 async function addToWatchlist(tmdbId) {
     return apiCall('watchlist', 'POST', { tmdb_id: tmdbId });
@@ -146,6 +155,8 @@ window.searchMovies = searchMovies;
 window.getMovieDetails = getMovieDetails;
 window.addReview = addReview;
 window.getReviews = getReviews;
+window.addToFavorites = addToFavorites;
+window.removeFromFavorites = removeFromFavorites;
 window.addToWatchlist = addToWatchlist;
 window.removeFromWatchlist = removeFromWatchlist;
 window.getUserLists = getUserLists;

@@ -13,6 +13,7 @@ async function loadUserProfile() {
         const data = await getUserLists();
         renderProfileSummary(data);
         await renderWatchlist(data.watchlist || []);
+        await renderFavorites(data.favorites || []);
         await renderUserReviews(data.reviews || []);
     } catch (error) {
         console.error('Failed to load profile data:', error);
@@ -26,11 +27,12 @@ function renderProfileSummary(data) {
     if (!summary) return;
 
     const watchlistCount = data.watchlist?.length || 0;
+    const favoriteCount = data.favorites?.length || 0;
     const reviewCount = data.reviews?.length || 0;
 
     summary.innerHTML = `
         <p>
-            You have <strong>${watchlistCount}</strong> movie${watchlistCount === 1 ? '' : 's'} in your watchlist and <strong>${reviewCount}</strong> review${reviewCount === 1 ? '' : 's'}.
+            You have <strong>${watchlistCount}</strong> movie${watchlistCount === 1 ? '' : 's'} in your watchlist, <strong>${favoriteCount}</strong> favorite${favoriteCount === 1 ? '' : 's'}, and <strong>${reviewCount}</strong> review${reviewCount === 1 ? '' : 's'}.
         </p>
     `;
 }
@@ -70,6 +72,41 @@ async function renderWatchlist(items) {
                             <p class="watchlist-meta">Added: ${formatDate(item.created_at)}</p>
                             <p class="watchlist-meta">Released: ${releaseDate}</p>
                             <button onclick="removeFromWatchlistProfile(${item.tmdb_id})" class="remove-btn">Remove</button>
+                        </div>
+                    </div>
+                `;
+            }).join('')}
+        </div>
+    `;
+}
+
+async function renderFavorites(items) {
+    const container = document.getElementById('favorites-container');
+    if (!container) return;
+
+    if (items.length === 0) {
+        container.innerHTML = '<p>You have no favorite movies yet. Mark a movie as favorite from the movie detail page.</p>';
+        return;
+    }
+
+    const movies = await Promise.all(items.map(item => fetchMovieData(item.tmdb_id)));
+
+    container.innerHTML = `
+        <div class="watchlist-grid">
+            ${items.map((item, index) => {
+                const movie = movies[index];
+                const title = movie?.title || `Movie ID: ${item.tmdb_id}`;
+                const poster = movie?.poster_path ? getMoviePosterUrl(movie.poster_path) : 'https://via.placeholder.com/500x750?text=No+Poster';
+                const releaseDate = movie?.release_date ? formatDate(movie.release_date) : 'Unknown';
+
+                return `
+                    <div class="watchlist-card">
+                        <img src="${poster}" alt="${title}">
+                        <div class="watchlist-card-body">
+                            <h3>${title}</h3>
+                            <p class="watchlist-meta">Added: ${formatDate(item.added_at)}</p>
+                            <p class="watchlist-meta">Released: ${releaseDate}</p>
+                            <button onclick="removeFromFavoritesProfile(${item.tmdb_id})" class="remove-btn">Remove</button>
                         </div>
                     </div>
                 `;
@@ -118,7 +155,18 @@ async function removeFromWatchlistProfile(movieId) {
     }
 }
 
+async function removeFromFavoritesProfile(movieId) {
+    try {
+        await removeFromFavorites(movieId);
+        showSuccess('Removed from favorites');
+        loadUserProfile();
+    } catch (error) {
+        showError(error.message);
+    }
+}
+
 window.removeFromWatchlistProfile = removeFromWatchlistProfile;
+window.removeFromFavoritesProfile = removeFromFavoritesProfile;
 
 // Load profile on page load
 document.addEventListener('DOMContentLoaded', () => {

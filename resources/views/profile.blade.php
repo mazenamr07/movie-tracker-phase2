@@ -19,6 +19,14 @@
             </div>
         </div>
 
+        <!-- Favorites Section -->
+        <div class="profile-section">
+            <h2>Your Favorites</h2>
+            <div id="favorites-container">
+                <p>Loading favorites...</p>
+            </div>
+        </div>
+
         <!-- Reviews Section -->
         <div class="profile-section">
             <h2>Your Reviews</h2>

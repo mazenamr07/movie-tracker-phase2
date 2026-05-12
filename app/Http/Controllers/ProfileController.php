@@ -11,6 +11,7 @@ class ProfileController extends Controller
         $user = auth()->user();
 
         $watchlist = $user->watchlist()->orderBy('added_at', 'desc')->get();
+        $favorites = $user->favorites()->orderBy('added_at', 'desc')->get();
         $reviews = $user->reviews()->with('user:id,username')->orderBy('created_at', 'desc')->get();
 
         // Check if it's an AJAX request or API call
@@ -19,9 +20,10 @@ class ProfileController extends Controller
                 'user' => $user,
                 'reviews' => $reviews,
                 'watchlist' => $watchlist,
+                'favorites' => $favorites,
             ]);
         }
 
-        return view('profile', compact('user', 'watchlist', 'reviews'));
+        return view('profile', compact('user', 'watchlist', 'favorites', 'reviews'));
     }
 }
